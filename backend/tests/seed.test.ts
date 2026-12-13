@@ -53,4 +53,39 @@ describe('seedDemoData', () => {
     expect(new Set(upcoming.map((e) => e.price)).size).toBeGreaterThan(4);
     expect(upcoming.some((e) => e.seatsAvailable === 0)).toBe(true); // one sold-out example
   });
+
+  it('uses real Indian cities and rupee-scale prices', async () => {
+    const { events, seed } = setup();
+    await seed();
+
+    const upcoming = events.listUpcoming(NOW);
+
+    for (const event of upcoming) {
+      expect(event.venue).toMatch(/Mumbai|Delhi|Bengaluru|Hyderabad|Chennai|Kolkata|Pune|Jaipur/);
+      expect(event.price).toBeGreaterThanOrEqual(100);
+      expect(event.price).toBeLessThanOrEqual(10000);
+    }
+    expect(new Set(upcoming.map((e) => e.venue.split(',').pop()?.trim())).size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('schedules events at sensible local times in IST (UTC+5:30)', async () => {
+    const { events, seed } = setup();
+    await seed();
+
+    for (const event of events.listUpcoming(NOW)) {
+      const d = new Date(event.startsAt);
+      const istMinutes = (d.getUTCHours() * 60 + d.getUTCMinutes() + 330) % (24 * 60);
+      expect(istMinutes).toBeGreaterThanOrEqual(5 * 60); // not before 5 am
+      expect(istMinutes).toBeLessThanOrEqual(22 * 60); // not after 10 pm
+    }
+  });
+
+  it('includes an almost-full event so the "few left" state is visible', async () => {
+    const { events, seed } = setup();
+    await seed();
+
+    const low = events.listUpcoming(NOW).filter((e) => e.seatsAvailable > 0 && e.seatsAvailable <= 10);
+
+    expect(low.length).toBeGreaterThanOrEqual(1);
+  });
 });

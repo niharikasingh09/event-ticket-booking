@@ -188,6 +188,7 @@ describe('GET /api/bookings/me', () => {
       eventId: second.id,
       eventName: 'Second Show',
       eventCode: second.code,
+      eventCategory: 'concert',
       venue: 'Hall 2',
       startsAt: second.startsAt,
       tickets: 2,
