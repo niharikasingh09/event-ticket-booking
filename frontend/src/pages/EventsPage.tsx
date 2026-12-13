@@ -78,40 +78,61 @@ export function EventsPage() {
   const now = new Date();
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-8">
-        <h1 className="font-display text-5xl font-extrabold tracking-tight sm:text-6xl">What&rsquo;s on</h1>
-        <p className="mt-3 text-lg text-ink-soft" aria-live="polite">
+    <main>
+      <section className="relative overflow-hidden bg-gradient-to-br from-navy via-[#3b1a8f] to-brand text-white">
+        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-white/10" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-80 rounded-full bg-brand/30 blur-2xl" aria-hidden="true" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-12 sm:px-6 sm:pt-16">
+          <h1 className="max-w-2xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Find your next live experience
+          </h1>
+          <p className="mt-3 max-w-xl text-lg text-white/80">
+            Concerts, comedy nights, cricket and conferences in cities across India.
+          </p>
+          <div className="mt-8">
+            <EventFilters values={filters} categories={categories} onChange={setFilters} />
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <p className="mb-6 text-lg font-bold" aria-live="polite">
           {events === null
             ? 'Loading events…'
             : `${events.length} ${events.length === 1 ? 'event' : 'events'} ${filtering ? 'match' : 'coming up'}`}
         </p>
-      </header>
 
-      <EventFilters values={filters} categories={categories} onChange={setFilters} />
+        {loadError && (
+          <div role="alert" className="rounded-2xl bg-rose/10 p-5 text-rose">
+            <p className="font-medium">{loadError}</p>
+            <button type="button" className={`${btn.quiet} mt-3`} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
+          </div>
+        )}
 
-      {loadError && (
-        <div role="alert" className="mt-8 rounded-2xl bg-rose/10 p-5 text-rose">
-          <p className="font-medium">{loadError}</p>
-          <button type="button" className={`${btn.quiet} mt-3`} onClick={() => setReloadKey((k) => k + 1)}>Try again</button>
-        </div>
-      )}
+        {events === null && !loadError && (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+            {[0, 1, 2].map((i) => <li key={i} className="h-96 animate-pulse rounded-2xl bg-mist" />)}
+          </ul>
+        )}
 
-      {events && events.length === 0 && !loadError && (
-        <div className="mt-10 rounded-2xl border-2 border-dashed border-mist p-10 text-center">
-          <p className="font-display text-2xl font-bold">{filtering ? 'No events match your filters' : 'Nothing is scheduled yet'}</p>
-          <p className="mt-2 text-ink-soft">{filtering ? 'Try a broader search or a wider price range.' : 'Check back soon for new events.'}</p>
-          {filtering && <button type="button" className={`${btn.primary} mt-5`} onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</button>}
-        </div>
-      )}
+        {events && events.length === 0 && !loadError && (
+          <div className="rounded-2xl border-2 border-dashed border-mist bg-white p-10 text-center">
+            <p className="text-2xl font-extrabold">{filtering ? 'No events match your filters' : 'Nothing is scheduled yet'}</p>
+            <p className="mt-2 text-ink-soft">{filtering ? 'Try a broader search or a wider price range.' : 'Check back soon for new events.'}</p>
+            {filtering && <button type="button" className={`${btn.primary} mt-5`} onClick={() => setFilters(EMPTY_FILTERS)}>Clear filters</button>}
+          </div>
+        )}
 
-      <ul className="mt-8 grid gap-5">
-        {events?.map((event) => (
-          <li key={event.id}>
-            <TicketCard event={event} now={now} onBook={(e) => { setBookError(null); setBooking(e); }} />
-          </li>
-        ))}
-      </ul>
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {events?.map((event) => (
+            <li key={event.id} className="flex">
+              <div className="flex w-full flex-col [&>article]:flex-1">
+                <TicketCard event={event} now={now} onBook={(e) => { setBookError(null); setBooking(e); }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {booking && (
         <BookDialog event={booking} submitting={submitting} error={bookError} onConfirm={confirmBooking} onClose={() => setBooking(null)} />

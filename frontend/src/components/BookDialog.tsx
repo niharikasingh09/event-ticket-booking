@@ -27,7 +27,7 @@ export function BookDialog({ event, submitting, error, onConfirm, onClose }: Boo
   return (
     <Modal title={`Book ${event.name}`} onClose={onClose}>
       <p className="text-sm text-ink-soft">
-        {event.venue} · {formatDateParts(event.startsAt).full}
+        {event.venue}, {formatDateParts(event.startsAt).full}
       </p>
 
       <label htmlFor={inputId} className={`${labelText} mt-5`}>
@@ -58,7 +58,7 @@ export function BookDialog({ event, submitting, error, onConfirm, onClose }: Boo
           <dt className="text-sm text-ink-soft">Total</dt>
           <dd className="text-xs text-ink-soft">{formatPrice(event.price)} each</dd>
         </div>
-        <dd data-testid="total" className="font-display text-3xl font-extrabold">
+        <dd data-testid="total" className="text-3xl font-extrabold">
           {formatPrice(total)}
         </dd>
       </dl>

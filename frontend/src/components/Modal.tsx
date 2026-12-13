@@ -18,14 +18,15 @@ export function Modal({ title, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-navy/70 p-4 backdrop-blur-[2px] sm:items-center"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="pop-in max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-        <h2 id={titleId} className="font-display text-2xl font-bold tracking-tight">
-          {title}
-        </h2>
-        <div className="mt-4">{children}</div>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="pop-in max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl">
+        <div className="h-1.5 bg-gradient-to-r from-brand via-[#c026d3] to-stub" aria-hidden="true" />
+        <div className="p-6">
+          <h2 id={titleId} className="text-2xl font-extrabold tracking-tight">{title}</h2>
+          <div className="mt-4">{children}</div>
+        </div>
       </div>
     </div>
   );

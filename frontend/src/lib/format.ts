@@ -1,16 +1,21 @@
 import { ApiError } from '../api/client';
 
-const LOCALE = 'en-US';
-const priceFormat = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' });
+const LOCALE = 'en-IN';
+const rupees = (fractionDigits: number) =>
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'INR', minimumFractionDigits: fractionDigits, maximumFractionDigits: 2 });
+const wholeRupees = rupees(0);
+const rupeesAndPaise = rupees(2);
 
-export const formatPrice = (amount: number): string => priceFormat.format(amount);
+/** ₹1,499 for whole amounts, ₹499.50 when there are paise. Digits are grouped the Indian way. */
+export const formatPrice = (amount: number): string =>
+  (Number.isInteger(amount) ? wholeRupees : rupeesAndPaise).format(amount);
 
 export interface DateParts {
   weekday: string;
   day: string;
   month: string;
   time: string;
-  /** e.g. "Sat, Dec 19, 2026 at 8:00 PM" */
+  /** e.g. "Sat, 19 Dec 2026, 8:00 pm" */
   full: string;
 }
 

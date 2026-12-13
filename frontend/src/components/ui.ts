@@ -3,10 +3,9 @@ const base =
   'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 
 export const btn = {
-  primary: `${base} bg-ink text-white hover:bg-stub`,
-  gold: `${base} bg-gold text-ink hover:bg-[#ffd15c]`,
-  quiet: `${base} border border-mist bg-white text-ink hover:border-ink`,
-  danger: `${base} bg-rose text-white hover:bg-[#a3174a]`,
+  primary: `${base} bg-brand text-white shadow-sm hover:bg-brand-dark`,
+  quiet: `${base} border border-mist bg-white text-ink hover:border-ink-soft`,
+  danger: `${base} bg-rose text-white hover:bg-[#a30f35]`,
 };
 
 export const input =

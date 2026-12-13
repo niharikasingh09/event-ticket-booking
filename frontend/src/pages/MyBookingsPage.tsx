@@ -52,7 +52,8 @@ export function MyBookingsPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-5xl font-extrabold tracking-tight">My bookings</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">My bookings</h1>
+      <p className="mt-2 text-ink-soft">Your tickets, past and upcoming.</p>
 
       {loadError && (
         <div role="alert" className="mt-8 rounded-2xl bg-rose/10 p-5 text-rose">
@@ -63,8 +64,8 @@ export function MyBookingsPage() {
       {bookings === null && !loadError && <p className="mt-6 text-ink-soft">Loading your bookings…</p>}
 
       {bookings?.length === 0 && (
-        <div className="mt-8 rounded-2xl border-2 border-dashed border-mist p-10 text-center">
-          <p className="font-display text-2xl font-bold">You haven&rsquo;t booked anything yet</p>
+        <div className="mt-8 rounded-2xl border-2 border-dashed border-mist bg-white p-10 text-center">
+          <p className="text-2xl font-extrabold">You haven&rsquo;t booked anything yet</p>
           <p className="mt-2 text-ink-soft">Find something worth leaving the house for.</p>
           <Link to="/" className={`${btn.primary} mt-5`}>Browse events</Link>
         </div>
@@ -72,13 +73,13 @@ export function MyBookingsPage() {
 
       {upcoming.length > 0 && (
         <section aria-labelledby="upcoming-h" className="mt-8">
-          <h2 id="upcoming-h" className="font-display text-2xl font-bold">Upcoming</h2>
+          <h2 id="upcoming-h" className="text-xl font-extrabold">Upcoming</h2>
           {renderList(upcoming)}
         </section>
       )}
       {history.length > 0 && (
         <section aria-labelledby="history-h" className="mt-10">
-          <h2 id="history-h" className="font-display text-2xl font-bold">Cancelled and past</h2>
+          <h2 id="history-h" className="text-xl font-extrabold">Cancelled and past</h2>
           {renderList(history)}
         </section>
       )}
