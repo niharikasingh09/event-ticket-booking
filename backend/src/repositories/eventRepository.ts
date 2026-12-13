@@ -1,4 +1,5 @@
 import type { Db } from '../db/database';
+import { fromCents, toCents } from '../domain/money';
 import type { EventPatch, EventSearchFilters, NewEvent, TicketEvent } from '../domain/event';
 
 export interface EventRepository {
@@ -28,8 +29,6 @@ interface EventRow {
 /** Escapes LIKE wildcards so user text is matched literally (used with ESCAPE '\\'). */
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
-export const toCents = (price: number) => Math.round(price * 100);
-
 const toEvent = (row: EventRow): TicketEvent => ({
   id: row.id,
   code: row.code,
@@ -37,7 +36,7 @@ const toEvent = (row: EventRow): TicketEvent => ({
   venue: row.venue,
   category: row.category,
   startsAt: row.starts_at,
-  price: row.price_cents / 100,
+  price: fromCents(row.price_cents),
   seatsAvailable: row.seats_available,
 });
 

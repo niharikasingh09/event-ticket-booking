@@ -3,7 +3,8 @@ import type { Transactor } from '../db/transactor';
 import type { Booking, BookingView } from '../domain/booking';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import type { BookingRepository } from '../repositories/bookingRepository';
-import { EventRepository, toCents } from '../repositories/eventRepository';
+import { toCents } from '../domain/money';
+import type { EventRepository } from '../repositories/eventRepository';
 
 /** Booking and cancellation rules. Each public method is one atomic unit of work. */
 export class BookingService {

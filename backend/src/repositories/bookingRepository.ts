@@ -1,5 +1,6 @@
 import type { Db } from '../db/database';
 import type { Booking, BookingStatus } from '../domain/booking';
+import { fromCents } from '../domain/money';
 
 export interface NewBooking {
   userId: number;
@@ -47,7 +48,7 @@ const toBooking = (row: BookingRow): Booking => ({
   venue: row.venue,
   startsAt: row.starts_at,
   tickets: row.tickets,
-  totalPrice: row.total_price_cents / 100,
+  totalPrice: fromCents(row.total_price_cents),
   bookedAt: row.booked_at,
   status: row.status,
   cancelledAt: row.cancelled_at,
