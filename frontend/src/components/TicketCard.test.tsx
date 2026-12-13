@@ -15,7 +15,7 @@ describe('TicketCard', () => {
     expect(screen.getByRole('heading', { name: 'Rock Night' })).toBeInTheDocument();
     expect(screen.getByText('City Arena')).toBeInTheDocument();
     expect(screen.getByText('concert')).toBeInTheDocument();
-    expect(screen.getByText('$49.99')).toBeInTheDocument();
+    expect(screen.getByText('₹1,499')).toBeInTheDocument();
   });
 
   it('opens booking for the event when "Book" is pressed', async () => {

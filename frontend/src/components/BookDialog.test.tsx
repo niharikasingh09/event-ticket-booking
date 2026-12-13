@@ -24,7 +24,7 @@ describe('BookDialog', () => {
     setup();
 
     expect(screen.getByLabelText('Tickets')).toHaveValue(1);
-    expect(screen.getByText('$20.00')).toBeInTheDocument();
+    expect(screen.getByText('₹20')).toBeInTheDocument();
   });
 
   it('updates the total as tickets are added', async () => {
@@ -34,7 +34,7 @@ describe('BookDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }));
 
     expect(screen.getByLabelText('Tickets')).toHaveValue(3);
-    expect(screen.getByTestId('total')).toHaveTextContent('$60.00');
+    expect(screen.getByTestId('total')).toHaveTextContent('₹60');
   });
 
   it('cannot go above the seats available or below one', async () => {

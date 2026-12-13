@@ -49,6 +49,17 @@ describe('AdminPage', () => {
     expect(within(row).getByText('20')).toBeInTheDocument();
   });
 
+  it('summarises the catalogue in headline numbers', async () => {
+    mocked.listEvents.mockResolvedValue([rock, makeEvent({ id: 2, code: 'B', name: 'Full House', seatsAvailable: 0 })]);
+    renderPage();
+
+    await screen.findByText('Rock Night');
+
+    expect(screen.getByTestId('stat-events')).toHaveTextContent('2');
+    expect(screen.getByTestId('stat-seats')).toHaveTextContent('20');
+    expect(screen.getByTestId('stat-soldout')).toHaveTextContent('1');
+  });
+
   it('creates an event from the form, sending normalised values to the API', async () => {
     mocked.createEvent.mockResolvedValue(makeEvent({ id: 2 }));
     renderPage();

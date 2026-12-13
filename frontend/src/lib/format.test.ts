@@ -1,10 +1,17 @@
 import { formatPrice, fromLocalInput, toLocalInput, clampTickets } from './format';
 
 describe('formatPrice', () => {
-  it('shows two decimals with a currency symbol', () => {
-    expect(formatPrice(49.99)).toBe('$49.99');
-    expect(formatPrice(20)).toBe('$20.00');
-    expect(formatPrice(0)).toBe('$0.00');
+  it('shows whole rupees without decimals', () => {
+    expect(formatPrice(1499)).toBe('₹1,499');
+    expect(formatPrice(0)).toBe('₹0');
+  });
+
+  it('keeps two decimals when there are paise', () => {
+    expect(formatPrice(499.5)).toBe('₹499.50');
+  });
+
+  it('groups digits the Indian way (lakhs)', () => {
+    expect(formatPrice(125000)).toBe('₹1,25,000');
   });
 });
 

@@ -51,16 +51,29 @@ describe('EventsPage', () => {
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hamlet' })).not.toBeInTheDocument());
   });
 
-  it('filters by category and by price range', async () => {
+  it('filters by a category chip and by price range', async () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Hamlet' });
 
-    await userEvent.selectOptions(screen.getByLabelText('Category'), 'theatre');
+    await userEvent.click(screen.getByRole('button', { name: 'Theatre' }));
+    expect(screen.getByRole('button', { name: 'Theatre' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(mocked.searchEvents).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'theatre' })));
 
     await userEvent.click(screen.getByRole('button', { name: /more filters/i }));
     await userEvent.type(screen.getByLabelText('Max price'), '40');
     await waitFor(() => expect(mocked.searchEvents).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'theatre', maxPrice: '40' })));
+  });
+
+  it('filters by city using the quick city chips and lets the user switch it off again', async () => {
+    renderPage();
+    await screen.findByRole('heading', { name: 'Hamlet' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mumbai' }));
+    await waitFor(() => expect(mocked.searchEvents).toHaveBeenLastCalledWith(expect.objectContaining({ venue: 'Mumbai' })));
+
+    mocked.listEvents.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'Mumbai' }));
+    await waitFor(() => expect(mocked.listEvents).toHaveBeenCalled());
   });
 
   it('shows an empty state with a way to clear filters', async () => {

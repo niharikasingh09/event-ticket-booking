@@ -14,7 +14,7 @@ describe('BookingCard', () => {
 
     expect(screen.getByRole('heading', { name: 'Rock Night' })).toBeInTheDocument();
     expect(screen.getByText('2 tickets')).toBeInTheDocument();
-    expect(screen.getByText('$99.98')).toBeInTheDocument();
+    expect(screen.getByText('₹2,998')).toBeInTheDocument();
     expect(screen.getByText('Confirmed')).toBeInTheDocument();
   });
 
