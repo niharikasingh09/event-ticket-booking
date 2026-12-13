@@ -39,9 +39,9 @@ export function EventFilters({ values, categories, onChange }: EventFiltersProps
         </div>
         <div>
           <label htmlFor="f-category" className={labelText}>Category</label>
-          <select id="f-category" value={values.category} onChange={set('category')} className={`${input} capitalize`}>
+          <select id="f-category" value={values.category} onChange={set('category')} className={input}>
             <option value="">All categories</option>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            {categories.map((c) => <option key={c} value={c} className="capitalize">{c}</option>)}
           </select>
         </div>
       </div>

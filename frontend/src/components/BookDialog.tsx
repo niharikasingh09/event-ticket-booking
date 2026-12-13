@@ -33,7 +33,7 @@ export function BookDialog({ event, submitting, error, onConfirm, onClose }: Boo
       <label htmlFor={inputId} className={`${labelText} mt-5`}>
         Tickets
       </label>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={stepper} aria-label="Remove a ticket" disabled={tickets <= 1 || submitting} onClick={() => change(tickets - 1)}>
           −
         </button>
@@ -50,7 +50,7 @@ export function BookDialog({ event, submitting, error, onConfirm, onClose }: Boo
         <button type="button" className={stepper} aria-label="Add a ticket" disabled={tickets >= max || submitting} onClick={() => change(tickets + 1)}>
           +
         </button>
-        <span className="ml-1 text-sm text-ink-soft">{max} available</span>
+        <span className="ml-1 whitespace-nowrap text-sm text-ink-soft">{max} available</span>
       </div>
 
       <dl className="mt-5 flex items-baseline justify-between rounded-xl bg-paper px-4 py-3">
