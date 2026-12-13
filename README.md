@@ -9,7 +9,7 @@ A full-stack app for browsing events, searching and filtering them, and booking 
 | **Tests** | Jest + Supertest (backend), Vitest + Testing Library (frontend) |
 | **CI/CD** | GitHub Actions, Dockerfiles, docker-compose |
 
-![Events page](docs/screenshots/02-events.png)
+![Home page](docs/screenshots/00-home.png)
 
 ## Contents
 
@@ -26,7 +26,9 @@ A full-stack app for browsing events, searching and filtering them, and booking 
 ## Features
 
 - Register and sign in; sessions use JWT bearer tokens.
-- Browse upcoming events, soonest first, drawn as ticket stubs.
+- A website-style home page: search banner, city shortcuts, "Coming up soon", "This weekend" and "Selling fast" shelves, category tiles and a how-it-works section. Visitors see the introduction; signed-in users also see live shelves.
+- Browse upcoming events, soonest first, drawn as ticket stubs, with a dedicated page for each event (`/events/:id`).
+- Navigation with a city picker and category links, a multi-column footer, About / Help / Contact / Terms / Privacy pages, a 404 page and a back-to-top button.
 - Search by name, venue, category, date range and price range (combinable).
 - Choose how many tickets to book. The **Book** button is disabled for sold-out and already-started events.
 - **My bookings**: upcoming vs cancelled/past, with a **Cancel** button only where cancelling is still allowed.
@@ -34,6 +36,10 @@ A full-stack app for browsing events, searching and filtering them, and booking 
 - Responsive layout, keyboard-visible focus, form labels, `aria-live` status messages, reduced-motion support.
 
 ## Screenshots
+
+| Home (visitor) | Home (signed in) | Event page |
+|---|---|---|
+| ![Home](docs/screenshots/00-home.png) | ![Signed in](docs/screenshots/00b-home-signed-in.png) | ![Event](docs/screenshots/05-event-page.png) |
 
 | Sign in | Filter by city | Book tickets |
 |---|---|---|
@@ -63,6 +69,8 @@ npm run dev                 # http://localhost:4000
 ```
 
 Seeded accounts:
+
+Event cards use coloured poster artwork by default. To use photographs, drop images named after a category (`concert.jpg`, `comedy.jpg`, ...) and `hero.jpg` into `frontend/src/assets/photos/`; see the README in that folder. They are picked up automatically.
 
 Demo data is a fictional Indian catalogue: real venues in Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune and Jaipur, prices in rupees, start times in IST. The seeded customer is Aarav Mehta and the admin is Priya Nair.
 
@@ -112,6 +120,7 @@ All endpoints are under `/api`. Everything except register, login and `health` r
 | `POST /auth/login` | public | `{ email, password }` → `200 { token, user }` |
 | `GET /auth/me` | user | Current user (used to restore a session) |
 | `GET /events` | user | Upcoming events, soonest first |
+| `GET /events/:id` | user | One event (404 `EVENT_NOT_FOUND` if it does not exist) |
 | `GET /events/search` | user | Query: `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
 | `POST /events` | admin | `{ code, name, venue, category, startsAt, price, seatsAvailable }` → `201` |
 | `PUT /events/:id` | admin | Partial update of the same fields |
@@ -164,14 +173,14 @@ frontend/src
 ├── auth/                 AuthContext, token storage
 ├── lib/                  pure logic: availability rules, formatting, debounce
 ├── components/           TicketCard, BookDialog, BookingCard, dialogs, filters, nav
-└── pages/                Login, Register, Events, MyBookings, Admin
+└── pages/                Home, Events, EventDetail, Login, Register, MyBookings, Admin, Info, NotFound
 ```
 
 SOLID in practice: routes → services → repository **interfaces** (dependency inversion; tests swap in a failing repository to prove rollback); each service has one reason to change; `Clock`, `PasswordHasher` and `TokenService` are injected abstractions.
 
 ## Testing and the TDD workflow
 
-- **137 backend tests** (≈99% statement coverage) and **91 frontend tests**. The full output is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+- **141 backend tests** (≈99% statement coverage) and **141 frontend tests** (≈93%). The full output is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 - Backend tests use an in-memory SQLite database and a controllable clock. The application itself always uses a database file.
 - `git log` shows the cycle per feature: `test(...) (RED)` → `feat(...) (GREEN)` → `refactor(...)`. Every RED commit was run and fails for the intended reason (a missing module or behaviour), then the following commit makes it pass.
 

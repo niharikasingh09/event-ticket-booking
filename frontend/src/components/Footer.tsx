@@ -41,8 +41,8 @@ const linkClass = 'text-sm text-white/70 underline-offset-4 hover:text-white hov
 export function Footer() {
   return (
     <footer className="mt-auto bg-navy text-white">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="col-span-2 sm:col-span-3 lg:col-span-1">
           <Link to="/" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
             <Logo />
             Ticketside

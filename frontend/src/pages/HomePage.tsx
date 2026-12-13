@@ -87,7 +87,7 @@ export function HomePage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search events, artists or shows"
-                className="h-12 flex-1 rounded-xl bg-paper px-4 text-sm text-ink placeholder:text-ink-soft/70"
+                className="h-12 w-full rounded-xl bg-paper px-4 sm:flex-1 text-sm text-ink placeholder:text-ink-soft/70"
               />
               <button type="submit" className={`${btn.primary} h-12 px-6`}>Search</button>
             </form>
