@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import type { EventFilters as ApiFilters, TicketEvent } from '../api/types';
-import { BookDialog } from '../components/BookDialog';
 import { EMPTY_FILTERS, EventFilters, hasActiveFilters, type FilterValues } from '../components/EventFilters';
-import { useToast } from '../components/Toast';
 import { TicketCard } from '../components/TicketCard';
 import { btn } from '../components/ui';
 import { describeError } from '../lib/format';
+import { useBookingFlow } from '../lib/useBookingFlow';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 /** Converts the form's local calendar days into the ISO instants the API expects. */
 function toApiFilters(f: FilterValues): ApiFilters {
@@ -22,18 +23,37 @@ function toApiFilters(f: FilterValues): ApiFilters {
   };
 }
 
+/** Deep links such as /events?category=concert&city=Mumbai&name=rock pre-fill the filters. */
+function filtersFromParams(params: URLSearchParams): FilterValues {
+  return {
+    ...EMPTY_FILTERS,
+    name: params.get('name') ?? '',
+    category: params.get('category') ?? '',
+    venue: params.get('city') ?? '',
+  };
+}
+
 export function EventsPage() {
-  const toast = useToast();
-  const [filters, setFilters] = useState<FilterValues>(EMPTY_FILTERS);
+  useDocumentTitle('Events');
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState<FilterValues>(() => filtersFromParams(searchParams));
   const debounced = useDebouncedValue(filters, 300);
   const [events, setEvents] = useState<TicketEvent[] | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [booking, setBooking] = useState<TicketEvent | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [bookError, setBookError] = useState<string | null>(null);
+  const { startBooking, bookingDialog } = useBookingFlow(() => setReloadKey((key) => key + 1));
+
+  // Following a link (e.g. a nav category) while already on this page changes the URL, so re-apply it.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    setFilters(filtersFromParams(searchParams));
+  }, [searchParams]);
 
   // Remember the category list from the unfiltered catalogue so the picker never shrinks while searching.
   const knownCategories = useRef(new Set<string>());
@@ -41,7 +61,17 @@ export function EventsPage() {
   useEffect(() => {
     let stale = false; // ignore responses that arrive after a newer request started
     setLoadError(null);
-    const request = hasActiveFilters(debounced) ? api.searchEvents(toApiFilters(debounced)) : api.listEvents();
+    const filtered = hasActiveFilters(debounced);
+    if (filtered && knownCategories.current.size === 0) {
+      // Arrived via a deep link: still learn the full category list so the chips are complete.
+      api.listEvents()
+        .then((all) => {
+          all.forEach((e) => knownCategories.current.add(e.category));
+          setCategories([...knownCategories.current].sort());
+        })
+        .catch(() => undefined);
+    }
+    const request = filtered ? api.searchEvents(toApiFilters(debounced)) : api.listEvents();
     request
       .then((result) => {
         if (stale) return;
@@ -56,23 +86,6 @@ export function EventsPage() {
       stale = true;
     };
   }, [debounced, reloadKey]);
-
-  async function confirmBooking(tickets: number) {
-    if (!booking) return;
-    setSubmitting(true);
-    setBookError(null);
-    try {
-      await api.bookEvent(booking.id, tickets);
-      toast(`Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${booking.name}`);
-      setBooking(null);
-      setReloadKey((key) => key + 1);
-    } catch (error) {
-      setBookError(describeError(error));
-      setReloadKey((key) => key + 1); // seat counts may have changed
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   const filtering = hasActiveFilters(filters);
   const now = new Date();
@@ -127,16 +140,14 @@ export function EventsPage() {
           {events?.map((event) => (
             <li key={event.id} className="flex">
               <div className="flex w-full flex-col [&>article]:flex-1">
-                <TicketCard event={event} now={now} onBook={(e) => { setBookError(null); setBooking(e); }} />
+                <TicketCard event={event} now={now} onBook={startBooking} />
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      {booking && (
-        <BookDialog event={booking} submitting={submitting} error={bookError} onConfirm={confirmBooking} onClose={() => setBooking(null)} />
-      )}
+      {bookingDialog}
     </main>
   );
 }

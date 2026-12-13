@@ -7,6 +7,7 @@ import { EventFormDialog } from '../components/EventFormDialog';
 import { useToast } from '../components/Toast';
 import { btn } from '../components/ui';
 import { getCategoryTheme, titleCase } from '../lib/categoryTheme';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { describeError, formatDateParts, formatPrice } from '../lib/format';
 
 /** What the admin is currently doing: nothing, creating/editing, restocking or deleting. */
@@ -40,6 +41,7 @@ function CategoryBadge({ category }: { category: string }) {
 }
 
 export function AdminPage() {
+  useDocumentTitle('Manage events');
   const toast = useToast();
   const [events, setEvents] = useState<TicketEvent[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import type { TicketEvent } from '../api/types';
 import { formatDateParts, formatPrice } from '../lib/format';
 import { getAvailability } from '../lib/eventStatus';
@@ -29,6 +30,7 @@ export function TicketCard({ event, now, onBook }: TicketCardProps) {
 
   return (
     <article className="group flex flex-col rounded-2xl bg-white shadow-[0_1px_2px_rgba(27,27,58,0.06),0_10px_24px_-14px_rgba(27,27,58,0.35)] transition-shadow hover:shadow-[0_1px_2px_rgba(27,27,58,0.06),0_18px_34px_-14px_rgba(27,27,58,0.45)]">
+      <Link to={`/events/${event.id}`} tabIndex={-1} aria-hidden="true" className="block">
       <EventPoster category={event.category} className="h-44 rounded-t-2xl">
         <div className="flex h-full flex-col justify-between p-4">
           <div className="flex items-start justify-between">
@@ -47,6 +49,7 @@ export function TicketCard({ event, now, onBook }: TicketCardProps) {
           </span>
         </div>
       </EventPoster>
+      </Link>
 
       {/* Tear line: dashed rule with notches that "bite" into both edges of the ticket. */}
       <div className="relative h-0 border-t-2 border-dashed border-mist" aria-hidden="true">
@@ -55,7 +58,9 @@ export function TicketCard({ event, now, onBook }: TicketCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-extrabold leading-snug tracking-tight">{event.name}</h3>
+        <h3 className="text-lg font-extrabold leading-snug tracking-tight">
+          <Link to={`/events/${event.id}`} className="hover:text-brand">{event.name}</Link>
+        </h3>
         <p className="mt-2 flex gap-2 text-sm text-ink-soft">
           <PinIcon />
           <span>{event.venue}</span>

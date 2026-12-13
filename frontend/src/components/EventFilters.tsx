@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { titleCase } from '../lib/categoryTheme';
+import { CITIES } from '../lib/cities';
 import { input, labelText } from './ui';
 
 export interface FilterValues {
@@ -18,9 +19,6 @@ export const EMPTY_FILTERS: FilterValues = {
 
 export const hasActiveFilters = (filters: FilterValues) =>
   Object.values(filters).some((value) => value.trim() !== '');
-
-/** Quick city shortcuts. Venues include their city, so these simply fill the venue filter. */
-export const CITIES = ['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Jaipur'];
 
 interface EventFiltersProps {
   values: FilterValues;

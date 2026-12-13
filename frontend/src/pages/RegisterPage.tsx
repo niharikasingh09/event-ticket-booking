@@ -3,9 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import { btn, input, labelText } from '../components/ui';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { describeError } from '../lib/format';
 
 export function RegisterPage() {
+  useDocumentTitle('Create account');
   const { register } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });

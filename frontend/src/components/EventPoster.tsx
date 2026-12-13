@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { getCategoryTheme, type PosterPattern } from '../lib/categoryTheme';
+import { photoUrl } from '../lib/photos';
 
 const white = (opacity: number) => ({ fill: '#fff', fillOpacity: opacity });
 
@@ -85,12 +86,22 @@ interface EventPosterProps {
 export function EventPoster({ category, className = '', children }: EventPosterProps) {
   const theme = getCategoryTheme(category);
   const uid = `p${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const photo = photoUrl(category);
 
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ backgroundImage: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
-      <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice">
-        <Pattern kind={theme.pattern} uid={uid} />
-      </svg>
+      {photo ? (
+        <>
+          <img src={photo} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          {/* Tint in the category colour so text stays readable and the colour coding survives. */}
+          <div className="absolute inset-0 opacity-55 mix-blend-multiply" style={{ backgroundImage: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+        </>
+      ) : (
+        <svg aria-hidden="true" className="absolute inset-0 size-full" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice">
+          <Pattern kind={theme.pattern} uid={uid} />
+        </svg>
+      )}
       <div className="relative z-10 size-full">{children}</div>
     </div>
   );

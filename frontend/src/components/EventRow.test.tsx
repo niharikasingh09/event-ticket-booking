@@ -5,7 +5,7 @@ import { EventRow } from './EventRow';
 
 const events = [makeEvent({ id: 1, name: 'Rock Night' }), makeEvent({ id: 2, name: 'Jazz Evening' })];
 
-function renderRow(list = events, seeAllTo: string | undefined = '/events') {
+function renderRow(list = events, seeAllTo?: string) {
   render(
     <MemoryRouter>
       <EventRow title="Coming up soon" events={list} now={NOW} onBook={vi.fn()} seeAllTo={seeAllTo} />
@@ -15,7 +15,7 @@ function renderRow(list = events, seeAllTo: string | undefined = '/events') {
 
 describe('EventRow', () => {
   it('is a named region with a card per event', () => {
-    renderRow();
+    renderRow(events, '/events');
 
     const region = screen.getByRole('region', { name: 'Coming up soon' });
     expect(region).toBeInTheDocument();
@@ -24,13 +24,13 @@ describe('EventRow', () => {
   });
 
   it('links to the full list when asked to', () => {
-    renderRow();
+    renderRow(events, '/events');
 
     expect(screen.getByRole('link', { name: /see all/i })).toHaveAttribute('href', '/events');
   });
 
   it('omits the see-all link when there is no destination', () => {
-    renderRow(events, undefined);
+    renderRow(events);
 
     expect(screen.queryByRole('link', { name: /see all/i })).not.toBeInTheDocument();
   });

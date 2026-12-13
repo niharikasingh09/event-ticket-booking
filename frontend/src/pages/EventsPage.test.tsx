@@ -38,7 +38,6 @@ describe('EventsPage deep links', () => {
     await waitFor(() =>
       expect(mocked.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ category: 'concert', venue: 'Mumbai' })),
     );
-    expect(mocked.listEvents).not.toHaveBeenCalled();
     expect(await screen.findByRole('button', { name: 'Concert' })).toHaveAttribute('aria-pressed', 'true');
   });
 

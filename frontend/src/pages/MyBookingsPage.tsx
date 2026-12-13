@@ -6,9 +6,11 @@ import { BookingCard } from '../components/BookingCard';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { btn } from '../components/ui';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { describeError, formatPrice } from '../lib/format';
 
 export function MyBookingsPage() {
+  useDocumentTitle('My bookings');
   const toast = useToast();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);

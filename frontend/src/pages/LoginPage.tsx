@@ -3,9 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AuthShell } from '../components/AuthShell';
 import { btn, input, labelText } from '../components/ui';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { describeError } from '../lib/format';
 
 export function LoginPage() {
+  useDocumentTitle('Sign in');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

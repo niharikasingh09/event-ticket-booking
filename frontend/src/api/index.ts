@@ -18,6 +18,7 @@ export const api = {
     request<AuthResponse>('/api/auth/register', { method: 'POST', body: { name, email, password } }),
   me: () => request<{ user: User }>('/api/auth/me'),
 
+  getEvent: (id: number) => request<TicketEvent>(`/api/events/${id}`),
   listEvents: () => request<TicketEvent[]>('/api/events'),
   searchEvents: (filters: EventFilters) =>
     request<TicketEvent[]>('/api/events/search', { query: { ...filters } }),
