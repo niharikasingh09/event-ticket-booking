@@ -1,5 +1,5 @@
 import type { Clock } from '../clock';
-import type { EventPatch, NewEvent, TicketEvent } from '../domain/event';
+import type { EventPatch, EventSearchFilters, NewEvent, TicketEvent } from '../domain/event';
 import { conflict, notFound } from '../errors';
 import type { EventRepository } from '../repositories/eventRepository';
 
@@ -24,6 +24,11 @@ export class EventService {
   /** Events that have not started yet, soonest first. */
   listUpcoming(): TicketEvent[] {
     return this.events.listUpcoming(this.nowIso());
+  }
+
+  /** Upcoming events matching every supplied filter, soonest first. */
+  search(filters: EventSearchFilters): TicketEvent[] {
+    return this.events.searchUpcoming(filters, this.nowIso());
   }
 
   update(id: number, patch: EventPatch): TicketEvent {

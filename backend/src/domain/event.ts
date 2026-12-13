@@ -13,3 +13,19 @@ export interface TicketEvent {
 
 export type NewEvent = Omit<TicketEvent, 'id'>;
 export type EventPatch = Partial<NewEvent>;
+
+/** Optional criteria for searching upcoming events; all supplied criteria must match. */
+export interface EventSearchFilters {
+  /** Case-insensitive substring of the event name. */
+  name?: string;
+  /** Case-insensitive substring of the venue. */
+  venue?: string;
+  /** Exact category, case-insensitive. */
+  category?: string;
+  /** Inclusive lower bound on the start time (ISO UTC). */
+  startsFrom?: string;
+  /** Inclusive upper bound on the start time (ISO UTC). */
+  startsTo?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}

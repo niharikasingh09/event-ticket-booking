@@ -1,5 +1,5 @@
 import type { Db } from '../db/database';
-import type { EventPatch, NewEvent, TicketEvent } from '../domain/event';
+import type { EventPatch, EventSearchFilters, NewEvent, TicketEvent } from '../domain/event';
 
 export interface EventRepository {
   insert(event: NewEvent, nowIso: string): TicketEvent;
@@ -8,6 +8,7 @@ export interface EventRepository {
   update(id: number, patch: EventPatch, nowIso: string): TicketEvent | undefined;
   delete(id: number): boolean;
   listUpcoming(nowIso: string): TicketEvent[];
+  searchUpcoming(filters: EventSearchFilters, nowIso: string): TicketEvent[];
   addSeats(id: number, seats: number, nowIso: string): TicketEvent | undefined;
 }
 
@@ -21,6 +22,9 @@ interface EventRow {
   price_cents: number;
   seats_available: number;
 }
+
+/** Escapes LIKE wildcards so user text is matched literally (used with ESCAPE '\\'). */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 export const toCents = (price: number) => Math.round(price * 100);
 
@@ -91,6 +95,45 @@ export class SqliteEventRepository implements EventRepository {
     const rows = this.db
       .prepare('SELECT * FROM events WHERE starts_at > ? ORDER BY starts_at ASC, id ASC')
       .all(nowIso) as EventRow[];
+    return rows.map(toEvent);
+  }
+
+  searchUpcoming(filters: EventSearchFilters, nowIso: string): TicketEvent[] {
+    const conditions = ['starts_at > @now'];
+    const params: Record<string, string | number> = { now: nowIso };
+
+    if (filters.name) {
+      conditions.push("name LIKE @name ESCAPE '\\'");
+      params.name = `%${escapeLike(filters.name)}%`;
+    }
+    if (filters.venue) {
+      conditions.push("venue LIKE @venue ESCAPE '\\'");
+      params.venue = `%${escapeLike(filters.venue)}%`;
+    }
+    if (filters.category) {
+      conditions.push('category = @category COLLATE NOCASE');
+      params.category = filters.category;
+    }
+    if (filters.startsFrom) {
+      conditions.push('starts_at >= @startsFrom');
+      params.startsFrom = filters.startsFrom;
+    }
+    if (filters.startsTo) {
+      conditions.push('starts_at <= @startsTo');
+      params.startsTo = filters.startsTo;
+    }
+    if (filters.minPrice !== undefined) {
+      conditions.push('price_cents >= @minCents');
+      params.minCents = toCents(filters.minPrice);
+    }
+    if (filters.maxPrice !== undefined) {
+      conditions.push('price_cents <= @maxCents');
+      params.maxCents = toCents(filters.maxPrice);
+    }
+
+    const rows = this.db
+      .prepare(`SELECT * FROM events WHERE ${conditions.join(' AND ')} ORDER BY starts_at ASC, id ASC`)
+      .all(params) as EventRow[];
     return rows.map(toEvent);
   }
 

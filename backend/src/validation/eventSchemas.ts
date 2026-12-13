@@ -50,3 +50,57 @@ export const idParamSchema = z.coerce
   .number({ error: 'Id must be a number' })
   .int('Id must be a whole number')
   .positive('Id must be positive');
+
+/** Treats empty or whitespace-only query values (as sent by blank form inputs) as "not supplied". */
+const blankToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * A search boundary: either a full ISO timestamp or a calendar day (UTC).
+ * A bare day expands to its start (for `from`) or its last millisecond (for `to`).
+ */
+const dateBoundary = (edge: 'start' | 'end') =>
+  z.preprocess(
+    blankToUndefined,
+    z
+      .string()
+      .refine(
+        (value) => !Number.isNaN(Date.parse(value)) && (DATE_ONLY.test(value) || /T/.test(value)),
+        'Enter a date (YYYY-MM-DD) or an ISO timestamp',
+      )
+      .transform((value) =>
+        DATE_ONLY.test(value)
+          ? `${value}${edge === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z'}`
+          : new Date(value).toISOString(),
+      )
+      .optional(),
+  );
+
+const optionalText = z.preprocess(blankToUndefined, z.string().trim().max(150).optional());
+
+const optionalPrice = z.preprocess(
+  blankToUndefined,
+  z.coerce.number({ error: 'Price must be a number' }).min(0, 'Price cannot be negative').optional(),
+);
+
+export const searchEventsSchema = z
+  .object({
+    name: optionalText,
+    venue: optionalText,
+    category: optionalText,
+    dateFrom: dateBoundary('start'),
+    dateTo: dateBoundary('end'),
+    minPrice: optionalPrice,
+    maxPrice: optionalPrice,
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'minPrice cannot be greater than maxPrice',
+    path: ['minPrice'],
+  })
+  .refine((q) => q.dateFrom === undefined || q.dateTo === undefined || q.dateFrom <= q.dateTo, {
+    message: 'dateFrom cannot be after dateTo',
+    path: ['dateFrom'],
+  })
+  .transform(({ dateFrom, dateTo, ...rest }) => ({ ...rest, startsFrom: dateFrom, startsTo: dateTo }));
