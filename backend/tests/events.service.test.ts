@@ -24,7 +24,6 @@ describe('EventService', () => {
     const { service } = buildService();
     service.create(eventPayload({ code: 'JAZZ-1' }) as never);
 
-    expect(() => service.create(eventPayload({ code: 'jazz-1' }) as never)).toMatchObject;
     expect(() => service.create(eventPayload({ code: 'jazz-1' }) as never)).toThrow(
       expect.objectContaining({ status: 409, code: 'EVENT_CODE_TAKEN' }),
     );
