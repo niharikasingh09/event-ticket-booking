@@ -26,6 +26,10 @@ export function eventRoutes(
     res.json(events.search(parse(searchEventsSchema, req.query)));
   });
 
+  router.get('/:id', requireLogin, (req, res) => {
+    res.json(events.getById(parse(idParamSchema, req.params.id)));
+  });
+
   router.post('/', requireLogin, requireAdmin, (req, res) => {
     res.status(201).json(events.create(parse(createEventSchema, req.body)));
   });
