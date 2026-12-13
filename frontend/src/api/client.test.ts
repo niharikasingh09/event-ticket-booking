@@ -69,7 +69,7 @@ describe('createApiClient', () => {
       jsonResponse(400, { error: { code: 'VALIDATION_ERROR', message: 'The request contains invalid data', details } }),
     );
 
-    const error = await client.request('/api/auth/register', { method: 'POST', body: {} }).catch((e) => e);
+    const error = (await client.request('/api/auth/register', { method: 'POST', body: {} }).catch((e) => e)) as ApiError;
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 400, code: 'VALIDATION_ERROR', details, message: 'The request contains invalid data' });
@@ -94,7 +94,7 @@ describe('createApiClient', () => {
   it('explains when the server cannot be reached', async () => {
     const { client } = setup(new TypeError('fetch failed'));
 
-    const error = await client.request('/api/events').catch((e) => e);
+    const error = (await client.request('/api/events').catch((e) => e)) as ApiError;
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(0);

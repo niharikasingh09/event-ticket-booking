@@ -42,7 +42,7 @@ describe('MyBookingsPage', () => {
     mocked.myBookings.mockResolvedValue([]);
     renderPage();
 
-    expect(await screen.findByText(/haven't booked anything yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/haven.t booked anything yet/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
   });
 
