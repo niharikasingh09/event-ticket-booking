@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { RequestHandler, Router } from 'express';
 import type { AuthService } from '../services/authService';
 import type { UserRepository } from '../repositories/userRepository';
 import { toPublicUser } from '../domain/user';
@@ -9,7 +9,7 @@ import { parse } from '../validation/validate';
 export function authRoutes(
   auth: AuthService,
   users: UserRepository,
-  authenticate: ReturnType<typeof import('../middleware/authenticate').authenticate>,
+  requireLogin: RequestHandler,
 ) {
   const router = Router();
 
@@ -22,7 +22,7 @@ export function authRoutes(
     res.json(await auth.login(parse(loginSchema, req.body)));
   });
 
-  router.get('/me', authenticate, (_req, res) => {
+  router.get('/me', requireLogin, (_req, res) => {
     const user = users.findById(authOf(res).userId)!;
     res.json({ user: toPublicUser(user) });
   });
