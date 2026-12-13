@@ -1,14 +1,17 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { AuthContext, type AuthContextValue } from '../auth/AuthContext';
 import { makeUser } from '../test/fixtures';
 import { NavBar } from './NavBar';
+
+const Probe = () => <p data-testid="url">{useLocation().pathname + useLocation().search}</p>;
 
 function renderNav(user: AuthContextValue['user']) {
   const value: AuthContextValue = { user, ready: true, login: vi.fn(), register: vi.fn(), logout: vi.fn() };
   render(
     <AuthContext.Provider value={value}>
-      <MemoryRouter><NavBar /></MemoryRouter>
+      <MemoryRouter><NavBar /><Probe /></MemoryRouter>
     </AuthContext.Provider>,
   );
 }
@@ -34,5 +37,37 @@ describe('NavBar', () => {
     renderNav(makeUser({ role: 'admin' }));
 
     expect(screen.getByRole('link', { name: 'Manage events' })).toBeInTheDocument();
+  });
+
+  it('links to home and the event list for everyone', () => {
+    renderNav(null);
+
+    expect(screen.getByRole('link', { name: 'Ticketside' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events');
+  });
+
+  it('has quick links to each category', () => {
+    renderNav(null);
+    const categories = within(screen.getByRole('navigation', { name: 'Categories' }));
+
+    expect(categories.getByRole('link', { name: 'Concerts' })).toHaveAttribute('href', '/events?category=concert');
+    expect(categories.getByRole('link', { name: 'Sports' })).toHaveAttribute('href', '/events?category=sports');
+  });
+
+  it('jumps to a city\'s events from the city picker', async () => {
+    renderNav(makeUser());
+
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'Pune');
+
+    expect(screen.getByTestId('url')).toHaveTextContent('/events?city=Pune');
+  });
+
+  it('goes back to all events when "All cities" is chosen', async () => {
+    renderNav(makeUser());
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'Pune');
+
+    await userEvent.selectOptions(screen.getByLabelText('City'), 'All cities');
+
+    expect(screen.getByTestId('url')).toHaveTextContent(/^\/events$/);
   });
 });

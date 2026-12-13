@@ -15,9 +15,9 @@ const mocked = vi.mocked(api);
 const rock = makeEvent({ id: 1, name: 'Rock Night', category: 'concert' });
 const hamlet = makeEvent({ id: 2, name: 'Hamlet', category: 'theatre', venue: 'Old Theatre', price: 35 });
 
-function renderPage() {
+function renderPage(entry = '/events') {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <ToastProvider>
         <EventsPage />
       </ToastProvider>
@@ -29,6 +29,24 @@ beforeEach(() => {
   vi.resetAllMocks();
   mocked.listEvents.mockResolvedValue([rock, hamlet]);
   mocked.searchEvents.mockResolvedValue([rock]);
+});
+
+describe('EventsPage deep links', () => {
+  it('starts filtered by the category and city in the URL', async () => {
+    renderPage('/events?category=concert&city=Mumbai');
+
+    await waitFor(() =>
+      expect(mocked.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ category: 'concert', venue: 'Mumbai' })),
+    );
+    expect(mocked.listEvents).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Concert' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('starts with the search text from the URL', async () => {
+    renderPage('/events?name=rock');
+
+    expect(await screen.findByLabelText('Search by name')).toHaveValue('rock');
+  });
 });
 
 describe('EventsPage', () => {

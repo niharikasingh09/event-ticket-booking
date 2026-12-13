@@ -1,10 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { makeEvent, NOW } from '../test/fixtures';
 import { TicketCard } from './TicketCard';
 
 const renderCard = (overrides = {}, onBook = vi.fn()) => {
-  render(<TicketCard event={makeEvent(overrides)} now={NOW} onBook={onBook} />);
+  render(<MemoryRouter><TicketCard event={makeEvent(overrides)} now={NOW} onBook={onBook} /></MemoryRouter>);
   return onBook;
 };
 
@@ -16,6 +17,12 @@ describe('TicketCard', () => {
     expect(screen.getByText('City Arena')).toBeInTheDocument();
     expect(screen.getByText('concert')).toBeInTheDocument();
     expect(screen.getByText('₹1,499')).toBeInTheDocument();
+  });
+
+  it('links the event name to its own page', () => {
+    renderCard({ id: 42 });
+
+    expect(screen.getByRole('link', { name: 'Rock Night' })).toHaveAttribute('href', '/events/42');
   });
 
   it('opens booking for the event when "Book" is pressed', async () => {
