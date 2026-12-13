@@ -35,9 +35,9 @@ A full-stack app for browsing events, searching and filtering them, and booking 
 
 ## Screenshots
 
-| Sign in | Search | Book tickets |
+| Sign in | Filter by city | Book tickets |
 |---|---|---|
-| ![Sign in](docs/screenshots/01-login.png) | ![Search](docs/screenshots/03-search.png) | ![Booking dialog](docs/screenshots/04-book-dialog.png) |
+| ![Sign in](docs/screenshots/01-login.png) | ![City filter](docs/screenshots/03-city-filter.png) | ![Booking dialog](docs/screenshots/04-book-dialog.png) |
 
 | My bookings | After cancelling | Mobile |
 |---|---|---|
@@ -57,11 +57,16 @@ Requires **Node.js 20 or newer** (developed on 22) and npm. No database server i
 cd backend
 npm install
 cp .env.example .env        # optional: defaults work for development
-npm run seed                # creates an admin, a demo customer and 10 sample events
+npm run seed                # creates an admin, a demo customer and 15 Indian sample events (₹, IST)
+npm run seed:fresh          # optional: wipes the database file and reseeds from scratch
 npm run dev                 # http://localhost:4000
 ```
 
 Seeded accounts:
+
+Demo data is a fictional Indian catalogue: real venues in Mumbai, Delhi, Bengaluru, Hyderabad, Chennai, Kolkata, Pune and Jaipur, prices in rupees, start times in IST. The seeded customer is Aarav Mehta and the admin is Priya Nair.
+
+The database is a SQLite file at `backend/data/tickets.db` (tables `users`, `events`, `bookings`). Inspect it with `sqlite3 backend/data/tickets.db "select code, title, seats_available from events;"`.
 
 | Role | Email | Password |
 |---|---|---|
@@ -166,7 +171,7 @@ SOLID in practice: routes → services → repository **interfaces** (dependency
 
 ## Testing and the TDD workflow
 
-- **134 backend tests** (≈99% statement coverage) and **76 frontend tests** (≈92%). The full output is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
+- **137 backend tests** (≈99% statement coverage) and **91 frontend tests**. The full output is in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md).
 - Backend tests use an in-memory SQLite database and a controllable clock. The application itself always uses a database file.
 - `git log` shows the cycle per feature: `test(...) (RED)` → `feat(...) (GREEN)` → `refactor(...)`. Every RED commit was run and fails for the intended reason (a missing module or behaviour), then the following commit makes it pass.
 

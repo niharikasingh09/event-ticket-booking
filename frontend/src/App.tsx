@@ -15,6 +15,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <div className="flex min-h-screen flex-col">
           <NavBar />
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Footer />
+          </div>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

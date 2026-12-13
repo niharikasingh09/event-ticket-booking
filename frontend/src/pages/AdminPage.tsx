@@ -125,7 +125,7 @@ export function AdminPage() {
                 </td>
                 <td className="px-4 py-3 text-ink-soft">{formatDateParts(event.startsAt).full}</td>
                 <td className="px-4 py-3">{formatPrice(event.price)}</td>
-                <td className="px-4 py-3">{event.seatsAvailable}</td>
+                <td className="px-4 py-3">{event.seatsAvailable.toLocaleString('en-IN')}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <button type="button" className={`${rowButton} text-stub`} aria-label={`Edit ${event.name}`} onClick={() => open({ kind: 'form', event })}>Edit</button>
                   <button type="button" className={`${rowButton} text-stub`} aria-label={`Add seats to ${event.name}`} onClick={() => open({ kind: 'seats', event })}>Add seats</button>
