@@ -10,6 +10,8 @@ export interface EventRepository {
   listUpcoming(nowIso: string): TicketEvent[];
   searchUpcoming(filters: EventSearchFilters, nowIso: string): TicketEvent[];
   addSeats(id: number, seats: number, nowIso: string): TicketEvent | undefined;
+  /** Atomically takes `seats` if that many are free. Returns false (and changes nothing) otherwise. */
+  reserveSeats(id: number, seats: number, nowIso: string): boolean;
 }
 
 interface EventRow {
@@ -142,5 +144,16 @@ export class SqliteEventRepository implements EventRepository {
       .prepare('UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?')
       .run(seats, nowIso, id);
     return this.findById(id);
+  }
+
+  reserveSeats(id: number, seats: number, nowIso: string): boolean {
+    // The WHERE clause makes check-and-decrement a single atomic statement.
+    const result = this.db
+      .prepare(
+        `UPDATE events SET seats_available = seats_available - @seats, updated_at = @now
+         WHERE id = @id AND seats_available >= @seats`,
+      )
+      .run({ id, seats, now: nowIso });
+    return result.changes > 0;
   }
 }

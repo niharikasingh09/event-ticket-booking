@@ -8,11 +8,15 @@ import type { AppConfig } from './config';
 import type { Db } from './db/database';
 import { authenticate, requireAdmin } from './middleware/authenticate';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { SqliteTransactor } from './db/transactor';
+import { SqliteBookingRepository } from './repositories/bookingRepository';
 import { SqliteEventRepository } from './repositories/eventRepository';
 import { SqliteUserRepository } from './repositories/userRepository';
 import { authRoutes } from './routes/authRoutes';
+import { bookingRoutes } from './routes/bookingRoutes';
 import { eventRoutes } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { BookingService } from './services/bookingService';
 import { EventService } from './services/eventService';
 
 export interface AppDependencies {
@@ -30,7 +34,15 @@ export function createApp({ db, clock, config }: AppDependencies): Express {
   const users = new SqliteUserRepository(db);
   const requireLogin = authenticate(tokens, users);
   const authService = new AuthService(users, new BcryptPasswordHasher(config.bcryptRounds), tokens, clock);
-  const eventService = new EventService(new SqliteEventRepository(db), clock);
+  const eventRepository = new SqliteEventRepository(db);
+  const bookingRepository = new SqliteBookingRepository(db);
+  const eventService = new EventService(eventRepository, bookingRepository, clock);
+  const bookingService = new BookingService(
+    bookingRepository,
+    eventRepository,
+    new SqliteTransactor(db),
+    clock,
+  );
 
   const app = express();
   app.use(helmet());
@@ -42,6 +54,7 @@ export function createApp({ db, clock, config }: AppDependencies): Express {
   });
   app.use('/api/auth', authRoutes(authService, users, requireLogin));
   app.use('/api/events', eventRoutes(eventService, requireLogin, requireAdmin));
+  app.use('/api', bookingRoutes(bookingService, requireLogin));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

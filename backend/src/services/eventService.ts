@@ -1,12 +1,14 @@
 import type { Clock } from '../clock';
 import type { EventPatch, EventSearchFilters, NewEvent, TicketEvent } from '../domain/event';
 import { conflict, notFound } from '../errors';
+import type { BookingRepository } from '../repositories/bookingRepository';
 import type { EventRepository } from '../repositories/eventRepository';
 
 /** Event catalogue management: create, read, update, delete and restock. */
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: Pick<BookingRepository, 'countConfirmedForEvent'>,
     private readonly clock: Clock,
   ) {}
 
@@ -37,8 +39,16 @@ export class EventService {
     return this.events.update(id, patch, this.nowIso()) as TicketEvent;
   }
 
+  /** Deleting is refused while confirmed bookings exist so customers are never left with dangling tickets. */
   delete(id: number): void {
     this.getById(id);
+    const confirmed = this.bookings.countConfirmedForEvent(id);
+    if (confirmed > 0) {
+      throw conflict(
+        'EVENT_HAS_BOOKINGS',
+        `Event has ${confirmed} confirmed booking(s) and cannot be deleted`,
+      );
+    }
     this.events.delete(id);
   }
 

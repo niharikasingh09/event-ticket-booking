@@ -1,13 +1,14 @@
 import { openDatabase } from '../src/db/database';
 import { EventService } from '../src/services/eventService';
 import { SqliteEventRepository } from '../src/repositories/eventRepository';
+import { SqliteBookingRepository } from '../src/repositories/bookingRepository';
 import { FixedClock, NOW } from './helpers/testApp';
 import { eventPayload } from './helpers/factories';
 
 function buildService() {
   const db = openDatabase(':memory:');
   const clock = new FixedClock(new Date(NOW));
-  const service = new EventService(new SqliteEventRepository(db), clock);
+  const service = new EventService(new SqliteEventRepository(db), new SqliteBookingRepository(db), clock);
   return { service, clock };
 }
 
