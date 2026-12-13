@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Palette: ink navy, blue-tinted paper, marigold for the one action that matters. */
+  --color-ink: #151a3d;
+  --color-ink-soft: #4a5078;
+  --color-paper: #f3f5fb;
+  --color-mist: #dde2f2;
+  --color-stub: #3d5afe;
+  --color-gold: #ffc233;
+  --color-rose: #c81e56;
+  --color-mint: #12805c;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-stub);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.pop-in {
+  animation: pop-in 160ms ease-out;
+}
