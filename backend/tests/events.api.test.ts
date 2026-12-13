@@ -16,6 +16,7 @@ describe('authentication and authorisation', () => {
   it.each([
     ['get', '/api/events'],
     ['get', '/api/events/search'],
+    ['get', '/api/events/1'],
     ['post', '/api/events'],
     ['put', '/api/events/1'],
     ['delete', '/api/events/1'],
@@ -236,5 +237,29 @@ describe('POST /api/events/:id/add-seats', () => {
       .send({ seats: 5 });
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe('GET /api/events/:id', () => {
+  it('returns a single event to any signed-in user', async () => {
+    const created = await createEvent(ctx.app, admin, { code: 'ONE-1' });
+
+    const res = await request(ctx.app).get(`/api/events/${created.id}`).set(bearer(member));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: created.id, code: 'ONE-1' });
+  });
+
+  it('returns 404 EVENT_NOT_FOUND for an unknown id', async () => {
+    const res = await request(ctx.app).get('/api/events/9999').set(bearer(member));
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('EVENT_NOT_FOUND');
+  });
+
+  it('rejects an id that is not a positive whole number', async () => {
+    const res = await request(ctx.app).get('/api/events/abc').set(bearer(member));
+
+    expect(res.status).toBe(400);
   });
 });
