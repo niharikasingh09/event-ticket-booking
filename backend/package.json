@@ -10,6 +10,7 @@
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
     "seed": "ts-node src/seed/cli.ts",
+    "seed:fresh": "rm -f data/tickets.db data/tickets.db-shm data/tickets.db-wal && ts-node src/seed/cli.ts",
     "seed:prod": "node dist/seed/cli.js",
     "typecheck": "tsc --noEmit"
   },

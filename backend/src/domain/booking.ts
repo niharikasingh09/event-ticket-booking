@@ -7,6 +7,7 @@ export interface Booking {
   eventId: number;
   eventCode: string;
   eventName: string;
+  eventCategory: string;
   venue: string;
   startsAt: string;
   tickets: number;

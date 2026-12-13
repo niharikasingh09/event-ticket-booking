@@ -30,12 +30,13 @@ interface BookingRow {
   cancelled_at: string | null;
   event_code: string;
   event_name: string;
+  event_category: string;
   venue: string;
   starts_at: string;
 }
 
 const SELECT_WITH_EVENT = `
-  SELECT b.*, e.code AS event_code, e.name AS event_name, e.venue, e.starts_at
+  SELECT b.*, e.code AS event_code, e.name AS event_name, e.category AS event_category, e.venue, e.starts_at
   FROM bookings b
   JOIN events e ON e.id = b.event_id`;
 
@@ -45,6 +46,7 @@ const toBooking = (row: BookingRow): Booking => ({
   eventId: row.event_id,
   eventCode: row.event_code,
   eventName: row.event_name,
+  eventCategory: row.event_category,
   venue: row.venue,
   startsAt: row.starts_at,
   tickets: row.tickets,
